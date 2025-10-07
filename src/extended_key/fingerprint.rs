@@ -1,4 +1,3 @@
-use k256::ecdsa::VerifyingKey;
 use ripemd::{Digest, Ripemd160};
 use sha2::Digest as Sha2Digest;
 use sha2::Sha256;
@@ -13,11 +12,10 @@ impl Fingerprint {
         Self(Self::MASTER_KEY)
     }
 
-    pub fn compute(public_key: VerifyingKey) -> Self {
+    pub fn compute(public_key: &[u8]) -> Self {
         // Compute Hash160 of ECDSA public key
-        let hash160 = Ripemd160::digest(Sha256::digest(public_key.to_sec1_bytes()));
-        let fingerprint = hash160[..4].try_into().expect("fingerprint");
-
+        let hash160 = Ripemd160::digest(Sha256::digest(public_key));
+        let fingerprint = hash160[..4].try_into().unwrap();
         Self(fingerprint)
     }
 
