@@ -76,14 +76,13 @@ impl From<[u8; 4]> for Index {
     }
 }
 
-// TODO Implement the FromStr trait instead of TryFrom
-impl TryFrom<&str> for Index {
-    type Error = Error;
+impl std::str::FromStr for Index {
+    type Err = Error;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         // Check if value is potentially an hardened index
         let (last_char_index, last_char) =
-            value.char_indices().last().ok_or(Error::InvalidIndex)?;
+            value.char_indices().last().ok_or(Error::InvalidIndex("index not found"))?;
         let is_hardened = last_char == '\'' && last_char_index >= 1;
 
         // Parse index value
@@ -91,7 +90,7 @@ impl TryFrom<&str> for Index {
             true => value[0..last_char_index].parse::<u32>(),
             false => value.parse::<u32>(),
         }
-        .map_err(|_| Error::InvalidIndex)?;
+        .map_err(|_| Error::InvalidIndex("index cannot be represented as a 32-bit unsigned integer"))?;
 
         // Evaluate Index
         match is_hardened {
@@ -100,7 +99,7 @@ impl TryFrom<&str> for Index {
             // Normal index
             false => value.lt(&Self::HARDENED_AT).then_some(Self::new(value)),
         }
-        .ok_or(Error::InvalidIndex)
+        .ok_or(Error::InvalidIndex("index is an invalid number"))
     }
 }
 
