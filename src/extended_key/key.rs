@@ -1,35 +1,12 @@
 use elliptic_curve::group::prime::PrimeCurveAffine;
 use elliptic_curve::point::DecompressPoint;
-use elliptic_curve::sec1::{Tag, ToEncodedPoint};
-use elliptic_curve::{AffinePoint, FieldBytes, Scalar, ScalarPrimitive, SecretKey};
+use elliptic_curve::sec1::Tag;
+use elliptic_curve::{AffinePoint, FieldBytes, PublicKey, Scalar, ScalarPrimitive, SecretKey};
 
 use k256::Secp256k1;
 
 use crate::error::Error;
 
-pub struct PrivateKey([u8; 33]);
-
-impl PrivateKey {
-    pub fn public_key(&self) -> PublicKey {
-        SecretKey::<Secp256k1>::from_slice(&self.0[1..33])
-            .map(|v| {
-                let public_key: [u8; 33] = v
-                    .public_key()
-                    .to_encoded_point(true)
-                    .as_bytes()
-                    .try_into()
-                    .unwrap();
-                PublicKey(public_key)
-            })
-            .unwrap()
-    }
-}
-
-impl From<[u8; 33]> for PrivateKey {
-    fn from(value: [u8; 33]) -> Self {
-        Self(value)
-    }
-}
 
 impl AsRef<[u8]> for PrivateKey {
     fn as_ref(&self) -> &[u8] {
