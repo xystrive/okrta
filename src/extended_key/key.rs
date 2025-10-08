@@ -7,18 +7,21 @@ use k256::Secp256k1;
 
 use crate::error::Error;
 
+pub struct PrivateKeyBytes(pub(crate) [u8; 33]);
 
-impl AsRef<[u8]> for PrivateKey {
+impl AsRef<[u8]> for PrivateKeyBytes {
     fn as_ref(&self) -> &[u8] {
         &self.0
     }
 }
 
-impl TryFrom<&[u8]> for PrivateKey {
+impl TryFrom<&[u8]> for PrivateKeyBytes {
     type Error = Error;
 
     fn try_from(value: &[u8]) -> Result<Self, Self::Error> {
-        let value: [u8; 33] = value.try_into().map_err(|_| Error::InvalidExtendedKey)?;
+        let value: [u8; 33] = value
+            .try_into()
+            .map_err(|_| Error::InvalidKey("invalid private key size"))?;
 
         let tag_byte = value[0];
         let data = &value[1..33];
@@ -26,33 +29,32 @@ impl TryFrom<&[u8]> for PrivateKey {
         match tag_byte == 0x0 {
             true => {
                 let scalar: Scalar<Secp256k1> = ScalarPrimitive::from_slice(&data)
-                    .map_err(|_| Error::InvalidExtendedKey)?
+                    .map_err(|_| Error::InvalidKey("invalid private key scalar"))?
                     .into();
 
                 if scalar.is_zero().into() {
-                    return Err(Error::InvalidExtendedKey);
+                    return Err(Error::InvalidKey("invalid private key scalar"));
                 }
 
                 Ok(Self(value))
             }
-            false => Err(Error::InvalidExtendedKey),
+            false => Err(Error::InvalidKey("invalid compressed private key tag byte")),
         }
     }
 }
 
-pub struct PublicKey([u8; 33]);
-
-impl From<[u8; 33]> for PublicKey {
-    fn from(value: [u8; 33]) -> Self {
-        Self(value)
     }
 }
 
-impl TryFrom<&[u8]> for PublicKey {
+pub struct PublicKeyBytes(pub(super) [u8; 33]);
+
+impl TryFrom<&[u8]> for PublicKeyBytes {
     type Error = Error;
 
     fn try_from(value: &[u8]) -> Result<Self, Self::Error> {
-        let value: [u8; 33] = value.try_into().map_err(|_| Error::InvalidExtendedKey)?;
+        let value: [u8; 33] = value
+            .try_into()
+            .map_err(|_| Error::InvalidKey("invalid public key size"))?;
 
         let tag_byte = value[0];
         let data = &value[1..33];
@@ -64,20 +66,20 @@ impl TryFrom<&[u8]> for PublicKey {
                 let affine_point =
                     AffinePoint::<Secp256k1>::decompress(scalar_bytes, is_y_odd.into())
                         .into_option()
-                        .ok_or(Error::InvalidExtendedKey)?;
+                        .ok_or(Error::InvalidKey("invalid public key"))?;
 
                 if affine_point.is_identity().into() {
-                    return Err(Error::InvalidExtendedKey);
+                    return Err(Error::InvalidKey("public key is the identity point"));
                 }
 
                 Ok(Self(value))
             }
-            false => Err(Error::InvalidExtendedKey),
+            false => Err(Error::InvalidKey("invalid compressed public key tag byte")),
         }
     }
 }
 
-impl AsRef<[u8]> for PublicKey {
+impl AsRef<[u8]> for PublicKeyBytes {
     fn as_ref(&self) -> &[u8] {
         &self.0
     }
