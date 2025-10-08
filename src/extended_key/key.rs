@@ -49,7 +49,7 @@ impl From<&PrivateKeyBytes> for SecretKey<Secp256k1> {
     }
 }
 
-pub struct PublicKeyBytes(pub(super) [u8; 33]);
+pub struct PublicKeyBytes(pub(crate) [u8; 33]);
 
 impl TryFrom<&[u8]> for PublicKeyBytes {
     type Error = Error;
