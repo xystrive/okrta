@@ -67,22 +67,6 @@ impl Index {
             Self::Hardened(_) => false,
         }
     }
-
-    pub fn validate(&self) -> crate::error::Result<()> {
-        match self {
-            Self::Normal(_) => {
-                if self.value() >= (1 << 31) {
-                    return Err(Error::InvalidIndex);
-                }
-            }
-            Self::Hardened(_) => {
-                if self.value() < (1 << 31) {
-                    return Err(Error::InvalidIndex);
-                }
-            }
-        }
-        Ok(())
-    }
 }
 
 impl From<[u8; 4]> for Index {
