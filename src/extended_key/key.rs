@@ -43,6 +43,9 @@ impl TryFrom<&[u8]> for PrivateKeyBytes {
     }
 }
 
+impl From<&PrivateKeyBytes> for SecretKey<Secp256k1> {
+    fn from(value: &PrivateKeyBytes) -> Self {
+        SecretKey::from_slice(&value.0[1..33]).unwrap()
     }
 }
 
@@ -82,5 +85,22 @@ impl TryFrom<&[u8]> for PublicKeyBytes {
 impl AsRef<[u8]> for PublicKeyBytes {
     fn as_ref(&self) -> &[u8] {
         &self.0
+    }
+}
+
+impl From<&PublicKeyBytes> for PublicKey<Secp256k1> {
+    fn from(value: &PublicKeyBytes) -> Self {
+        PublicKey::from_sec1_bytes(&value.0).unwrap()
+    }
+}
+
+impl From<&PrivateKeyBytes> for PublicKeyBytes {
+    fn from(value: &PrivateKeyBytes) -> Self {
+        Into::<SecretKey<Secp256k1>>::into(value)
+            .public_key()
+            .to_sec1_bytes()
+            .as_ref()
+            .try_into()
+            .unwrap()
     }
 }
