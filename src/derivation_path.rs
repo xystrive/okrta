@@ -59,7 +59,7 @@ impl FromStr for DerivationPath {
         match segments_iter.next() {
             Some(v) => {
                 if v != "m" {
-                    return Err(Error::InvalidDerivationPath);
+                    return Err(Error::InvalidDerivationPath("missing master key segment"));
                 }
             }
             None => return Ok(Self::default()),
