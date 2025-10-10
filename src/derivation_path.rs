@@ -67,7 +67,7 @@ impl FromStr for DerivationPath {
 
         // Validate each segment
         segments_iter.try_for_each(|v| {
-            let index = Index::try_from(v)?;
+            let index = Index::from_str(v)?;
             segments.push(index);
             Ok(())
         })?;
