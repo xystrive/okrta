@@ -1,8 +1,9 @@
-use std::path::PathBuf;
 use std::fs::File;
-use std::io::{BufReader, BufRead};
+use std::io::{BufRead, BufReader};
+use std::path::PathBuf;
+use std::str::FromStr;
 
-use crate::error::Error;
+use crate::error::{Error, WordlistError};
 
 #[derive(Copy, Clone)]
 pub enum Language {
@@ -47,20 +48,22 @@ impl Language {
 
     pub fn read_wordlist(&self) -> crate::error::Result<Vec<String>> {
         let path = self.wordlist_path();
-        let file = File::open(path).map_err(|_| Error::InvalidWordlist)?;
-        let lines : Vec<String> = BufReader::new(file).lines()
-            .map(|line| { line.expect("wordlist line") })
+        let file =
+            File::open(path).map_err(|_| Error::WordlistError(WordlistError::InvalidWordlist))?;
+        let lines: Vec<String> = BufReader::new(file)
+            .lines()
+            .map(|line| line.expect("wordlist line"))
             .collect();
 
         Ok(lines)
-    } 
+    }
 }
 
-impl TryFrom<String> for Language {
-    type Error = Error;
+impl FromStr for Language {
+    type Err = Error;
 
-    fn try_from(value: String) -> Result<Self, Self::Error> {
-        let language = match value.to_lowercase().as_str() {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        let language = match value.to_lowercase().as_ref() {
             "chinese_simplified" => Self::ChineseSimplified,
             "chinese_traditional" => Self::ChineseTraditional,
             "czech" => Self::Czech,
@@ -73,10 +76,9 @@ impl TryFrom<String> for Language {
             "russian" => Self::Russian,
             "spanish" => Self::Spanish,
             "turkish" => Self::Turkish,
-            _ => return Err(Error::InvalidLanguage),
+            _ => return Err(Error::WordlistError(WordlistError::InvalidLanguage)),
         };
 
         Ok(language)
     }
 }
-
