@@ -1,7 +1,9 @@
 mod error;
 
 mod extended_key;
-pub use extended_key::{ChainCode, Depth, ExtendedKey, Fingerprint, Index, PrivateKey, PublicKey, Version};
+pub use extended_key::{
+    ChainCode, Depth, ExtendedKey, Fingerprint, Index, PrivateKeyBytes, PublicKeyBytes, Version,
+};
 
 mod master_key;
 pub use master_key::MasterKey;
