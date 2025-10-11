@@ -16,7 +16,7 @@ It provides a user-friendly API to facilitate generating Hierarchical Determinis
 
 ## Unit testing
 
-Unit tests are implemented for [BIP 0032](https://en.bitcoin.it/wiki/BIP_0032) and [BIP 0039](https://en.bitcoin.it/wiki/BIP_0039), with test vectors defined on each proposal's documentation. 
+Unit tests are implemented for [BIP 0032](https://en.bitcoin.it/wiki/BIP_0032) and [BIP 0039](https://en.bitcoin.it/wiki/BIP_0039) using test vectors defined on each proposal's documentation. 
 
 ```bash
 cargo test 
