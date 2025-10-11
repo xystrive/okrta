@@ -268,6 +268,6 @@ fn test_vector_5() {
     ];
 
     for extended_key in EXTENDED_KEYS {
-        assert!(ExtendedKey::from_base58(extended_key).is_err())
+        assert!(ExtendedKey::from_str(extended_key).is_err())
     }
 }

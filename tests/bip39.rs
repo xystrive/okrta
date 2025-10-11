@@ -2,6 +2,8 @@ use hex::ToHex;
 use serde::Deserialize;
 use unicode_normalization::UnicodeNormalization;
 
+use std::str::FromStr;
+
 use okrta::{Entropy, Language, MasterKey, Mnemonic, Seed};
 
 #[derive(Deserialize)]
@@ -27,7 +29,7 @@ pub fn test_valid_vectors_bip39() {
             .try_into()
             .expect("entropy");
 
-        let language: Language = vector.language.try_into().expect("language");
+        let language: Language = Language::from_str(&vector.language).expect("language");
         let mnemonic: Mnemonic = Mnemonic::new(entropy, language).expect("mnemonic");
 
         assert_eq!(mnemonic, vector.mnemonic.nfkd().collect());
