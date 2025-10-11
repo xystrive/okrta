@@ -5,7 +5,9 @@ use elliptic_curve::bigint::{Encoding, U256, Zero};
 use k256::Secp256k1;
 
 use crate::error::Error;
-use crate::extended_key::{ChainCode, Depth, ExtendedKey, Fingerprint, Index, PrivateKey, Version};
+use crate::extended_key::{
+    ChainCode, Depth, ExtendedKey, Fingerprint, Index, PrivateKeyBytes, Version,
+};
 
 pub struct MasterKey {
     secret_key: [u8; 32],
@@ -46,7 +48,7 @@ impl MasterKey {
             fingerprint: Fingerprint::master_key(),
             index: Index::master_key(),
             chain_code: ChainCode::new(self.chain_code),
-            key: PrivateKey::from(key),
+            key: PrivateKeyBytes(key),
         }
     }
 }
