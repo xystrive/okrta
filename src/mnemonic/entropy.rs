@@ -25,12 +25,12 @@ impl Entropy {
         self.bit_len() / 32
     }
 
-    pub fn checksum(&self) -> crate::error::Result<BitVec<u8, Msb0>> {
+    pub fn checksum(&self) -> BitVec<u8, Msb0> {
         Sha256::digest(&self.value)
             .view_bits::<Msb0>()
             .get(0..self.checksum_len())
             .map(|v| v.to_bitvec())
-            .ok_or(Error::InvalidEntropyChecksum)
+            .unwrap()
     }
 }
 
