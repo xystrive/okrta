@@ -22,7 +22,7 @@ pub struct Mnemonic {
 
 impl Mnemonic {
     pub fn new(entropy: Entropy, language: Language) -> crate::error::Result<Self> {
-        let checksum = entropy.checksum()?;
+        let checksum = entropy.checksum();
 
         let mut entropy_checksum_concat: BitVec<u8, Msb0> = BitVec::new();
         entropy_checksum_concat.extend_from_bitslice(entropy.value().view_bits::<Msb0>());
@@ -37,7 +37,9 @@ impl Mnemonic {
         // Index wordlist and build mnemonic sentence
         let mut mnemonic = Vec::new();
         for index in index_iter {
-            let word = wordlist.get(index).ok_or(Error::InvalidWordlist)?;
+            let word = wordlist.get(index).ok_or(Error::WordlistError(
+                crate::error::WordlistError::InvalidWordlist,
+            ))?;
             mnemonic.push(word.nfkd().collect());
         }
 
